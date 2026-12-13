@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CardioRhythm</title>
+<style>
+@font-face{font-family:Vazirmatn;src:url(data:font/woff2;base64,__FONT__) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--night:#0b2233;--night2:#12334a;--paper:#0e2a3f;--white:#153750;--ink:#e8f1f8;--muted:#a9c0d3;--line:#2c526e;--red:#ff7a93;--accent:#1d6fb8;--light:#6cc4ff;--ok:#5fd6a8;--warn:#ffc861;--shadow:0 18px 40px -24px rgba(0,0,0,.6)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Vazirmatn,Tahoma,system-ui,sans-serif;line-height:1.85}
+.wrap{max-width:1160px;margin:auto;padding:0 22px}
+h1,h2,h3,h4{line-height:1.45;margin:0}
+p{margin:0 0 12px;max-width:66ch}
+.muted{color:var(--muted)}
+[hidden]{display:none!important}
+h1,h2,h3{text-wrap:balance}
+.num{direction:ltr;unicode-bidi:isolate}
+:focus-visible{outline:3px solid #2f80ed;outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--night);color:#fff;border-bottom:1px solid #ffffff1a}
+header .wrap{display:flex;align-items:center;gap:24px;min-height:66px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;direction:ltr;color:#fff;text-decoration:none}
+nav{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+nav a{color:#c3d3df;text-decoration:none;padding:5px 12px;border-radius:8px;font-size:.93rem}
+nav a:hover,nav a.on{background:#ffffff17;color:#fff}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:10px;padding:8px 18px;text-decoration:none;display:inline-block;transition:background .15s,border-color .15s}
+button:hover,.btn:hover{border-color:var(--light)}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.primary:hover{background:#155a98;border-color:#155a98}
+#lang{background:transparent;color:#fff;border-color:#ffffff55;padding:4px 16px}
+#lang:hover{background:#fff;color:var(--night)}
+.hero{background:radial-gradient(900px 500px at 50% 0,var(--night2),var(--night));color:#fff;padding:56px 0 68px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px;align-items:center}
+.hero h1{font-size:clamp(2rem,4.2vw,3.1rem);font-weight:900;margin-bottom:16px}
+.hero p{color:#c3d3df;font-size:1.05rem}
+.hero .actions{margin-top:24px}
+.hero .btn:not(.primary){background:transparent;color:#fff;border-color:#ffffff55}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.monitor{background:#061724;border:1px solid #2a4c63;border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -30px #000}
+.screen{direction:ltr;background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:22px 22px}
+#ecg{display:block;width:100%;height:220px}
+.vitals{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #2a4c63}
+.vitals div{padding:10px 8px;text-align:center;font-size:.76rem;color:#8fa9bc;line-height:1.5}
+.vitals strong{display:block;font-size:1.3rem;color:var(--light);font-weight:700}
+.status{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid #2a4c63;font-weight:700}
+.status strong{font-size:1.5rem}
+.ecgnote{font-size:.78rem;color:#8fa9bc;margin-top:10px}
+section{padding:72px 0 0}
+.head{margin-bottom:26px}.head h2{font-size:1.85rem;font-weight:800;margin-bottom:4px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow);min-width:0}
+.analyzer{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.samples{margin-bottom:16px}
+.samples button[aria-pressed=true]{background:var(--accent);border-color:var(--light);color:#fff}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{padding:20px;display:flex;flex-direction:column;gap:8px}
+.field label{font-weight:700}
+.field .desc{font-size:.84rem;color:var(--muted);line-height:1.7;margin:0;flex:1}
+.field input[type=number]{width:100%;direction:ltr;text-align:center;font:inherit;font-size:1.6rem;font-weight:700;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--night);color:var(--ink)}
+.field input[type=range]{width:100%;accent-color:var(--accent)}
+.field small{color:var(--muted)}.field small.out{color:var(--warn);font-weight:700}
+.result{position:sticky;top:86px;text-align:center}
+.gauge{width:100%;max-width:300px;direction:ltr;display:block;margin:8px auto 0}
+.needle{transition:transform .5s cubic-bezier(.3,1.3,.5,1);transform-origin:120px 120px}
+.pct{font-size:3rem;font-weight:900;line-height:1.3}
+.verdict{font-weight:800;font-size:1.2rem}
+.result p{margin-inline:auto}
+.effects{list-style:none;padding:0;margin:8px 0;font-size:.9rem;text-align:start}
+.effects li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.effects i{grid-column:1/-1;height:6px;border-radius:3px;background:currentColor}
+.up{color:var(--red)}.down{color:var(--ok)}.effects .name{color:var(--ink)}
+.caption{font-size:.8rem;color:var(--muted);line-height:1.7}
+.drop{border:2px dashed #4c7696;border-radius:16px;padding:36px 24px;background:var(--white);text-align:center}
+.drop.over{border-color:var(--light);background:#1b4666}
+.drop .actions{justify-content:center;margin-top:12px}
+.table{overflow-x:auto}
+#bout{margin-top:16px}
+table{border-collapse:collapse;width:100%;background:var(--white);font-size:.92rem}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:center}
+th{color:var(--muted);font-weight:700}
+tr.best td{font-weight:800;background:#1f4e72}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;padding:0;margin:0 0 24px;counter-reset:s;gap:16px}
+.steps li{border-top:3px solid var(--accent);padding-top:14px;counter-increment:s}
+.steps li::before{content:counter(s,var(--counter,decimal));font-size:2rem;font-weight:900;color:var(--light);line-height:1.2;display:block}
+html[lang=fa] .steps{--counter:persian}
+.steps p{font-size:.9rem;color:var(--muted);margin:0}
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:#2a4c63;border-radius:16px;overflow:hidden;margin-bottom:24px}
+.metrics div{background:#0a1f30;color:#c3d3df;padding:20px 8px;text-align:center;font-size:.88rem}
+.metrics strong{display:block;font-size:1.9rem;color:#fff;font-weight:800;line-height:1.4}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-bottom:24px}
+.card h3{font-size:1.05rem;margin-bottom:14px}
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.matrix div{border-radius:12px;padding:22px 10px;text-align:center;font-size:.85rem}
+.matrix strong{display:block;font-size:2.2rem;line-height:1.3}
+.good{background:#1f4e72;color:#eaf6ff}.bad{background:#102c42;color:var(--muted)}
+svg.chart{width:100%;max-width:440px;direction:ltr;font-size:11px;display:block;margin:auto;fill:var(--muted)}
+.bar{display:grid;grid-template-columns:10em 1fr 3.6em;gap:10px;align-items:center;font-size:.9rem;margin-bottom:14px}
+.bar b{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--accent),var(--light))}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.limit{border-color:#4c7696}
+footer{margin-top:80px;background:#081a28;color:#8fa9bc;padding:30px 0;font-size:.85rem}
+@media(max-width:940px){.hero .wrap,.analyzer,.two,.about{grid-template-columns:minmax(0,1fr)}.result{position:static}.metrics{grid-template-columns:repeat(3,1fr)}.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){header{position:static}header .wrap{flex-wrap:wrap;gap:8px;padding-block:10px}#lang{order:1;margin-inline-start:auto}nav{order:2;width:100%;gap:0}nav a{padding:3px 8px;font-size:.82rem}}
+@media(max-width:520px){.fields,.steps{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.bar{grid-template-columns:7.5em 1fr 3.6em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{:root{color-scheme:light;--paper:#fff;--white:#fff;--ink:#10263a;--muted:#43596d;--line:#b9cfe2;--night:#fff;--red:#c91f43;--ok:#0a6355;--warn:#7f5108}.needle path{fill:#10263a}header,.hero,#batch,#flow,#model,#about,footer,.actions,input[type=range]{display:none!important}section{padding:0}.analyzer{grid-template-columns:1fr 1fr}.result{position:static}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#top"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1d6fb8"/><path d="M4 17h7l3-9 5 17 3-8h6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>CardioRhythm</a>
+  <nav><a href="#analyze" data-t="navA"></a><a href="#batch" data-t="navB"></a><a href="#flow" data-t="navF"></a><a href="#model" data-t="navM"></a><a href="#about" data-t="navAb"></a></nav>
+  <button id="lang" type="button"></button>
+</div></header>
+<main id="top">
+<div class="hero"><div class="wrap">
+  <div>
+    <h1 data-t="title"></h1><p data-t="lead"></p>
+    <div class="actions"><a class="btn primary" href="#analyze" data-t="start"></a><a class="btn" href="#model" data-t="see"></a></div>
+  </div>
+  <div>
+    <div class="monitor">
+      <div class="screen"><canvas id="ecg" role="img"></canvas></div>
+      <div class="vitals" id="vitals"></div>
+      <div class="status" aria-hidden="true"><span id="mverdict"></span><strong id="mpct"></strong></div>
+    </div>
+    <div class="ecgnote" data-t="ecgNote"></div>
+  </div>
+</div></div>
+<div class="wrap">
+<section id="analyze">
+  <div class="head"><h2 data-t="aTitle"></h2><p class="muted" data-t="aLead"></p></div>
+  <div class="analyzer">
+    <div>
+      <div class="actions samples"><button type="button" data-ex="0" data-t="ex0"></button><button type="button" data-ex="1" data-t="ex1"></button><button type="button" data-ex="2" data-t="ex2"></button></div>
+      <div class="fields" id="fields"></div>
+    </div>
+    <aside class="card result" aria-live="polite">
+      <div data-t="probLabel" class="muted"></div>
+      <svg class="gauge" viewBox="0 0 240 135" aria-hidden="true">
+        <g fill="none" stroke-width="18">
+          <path d="M20 120A100 100 0 0 1 88.3 25.2" stroke="#2a9d88"/>
+          <path d="M90.2 24.6A100 100 0 0 1 149.8 24.6" stroke="#e3a62f"/>
+          <path d="M151.7 25.2A100 100 0 0 1 220 120" stroke="#c91f43"/>
+        </g>
+        <g class="needle" id="needle"><path d="M120 115L38 120L120 125Z" fill="#e8f1f8"/></g><circle cx="120" cy="120" r="9" fill="#e8f1f8"/>
+      </svg>
+      <div class="pct" id="pct"></div>
+      <div class="verdict" id="verdict"></div>
+      <p class="muted" id="advice"></p>
+      <ul class="effects" id="effects" data-label></ul>
+      <p class="caption" data-t="effNote"></p>
+      <button type="button" class="primary" id="report" data-t="print"></button>
+    </aside>
+  </div>
+</section>
+
+<section id="batch">
+  <div class="head"><h2 data-t="bTitle"></h2><p class="muted" data-t="bLead"></p></div>
+  <div class="drop" id="drop">
+    <strong data-t="drop"></strong>
+    <div class="actions"><label class="btn primary"><span data-t="choose"></span><input type="file" id="file" accept=".csv" hidden></label><button type="button" id="tpl" data-t="tpl"></button><button type="button" id="dl" data-t="dl" hidden></button></div>
+    <div id="bmsg" role="status"></div>
+  </div>
+  <div class="table" id="bout"></div>
+</section>
+
+<section id="flow">
+  <div class="head"><h2 data-t="fTitle"></h2><p class="muted" data-t="fLead"></p></div>
+  <ol class="steps" id="steps"></ol>
+  <div class="card"><h3 data-t="elT"></h3><div id="elim"></div><p class="caption" data-t="elNote"></p></div>
+</section>
+
+<section id="model">
+  <div class="head"><h2 data-t="mTitle"></h2><p class="muted" id="mLead"></p></div>
+  <div class="metrics" id="metrics"></div>
+  <div class="two">
+    <div class="card"><h3 data-t="cmT"></h3><div class="matrix" id="cm"></div></div>
+    <div class="card"><h3 data-t="rocT"></h3><div id="roc"></div></div>
+  </div>
+  <div class="two">
+    <div class="card"><h3 data-t="impT"></h3><div id="imp"></div></div>
+    <div class="card"><h3 data-t="cmpT"></h3><div class="table" id="cmp"></div><p class="caption" data-t="cmpNote"></p></div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="head"><h2 data-t="abT"></h2></div>
+  <div class="about">
+    <div class="card"><p data-t="ab1"></p><p id="ab2"></p></div>
+    <div class="card limit"><h3 data-t="limT"></h3><p data-t="lim"></p></div>
+  </div>
+</section>
+</div>
+</main>
+<footer><div class="wrap" data-t="foot"></div></footer>
+
+<script>
+const M=__MODEL__, R=__METRICS__;
+const F=M.features;
+const INFO={
+ heart_rate:["ضربان قلب","Heart rate","bpm",1],
+ pr_interval:["فاصله PR","PR interval","ms",1],
+ qrs_duration:["پهنای QRS","QRS duration","ms",1],
+ qt_interval:["فاصله QT","QT interval","ms",1],
+ rr_variability:["تغییرپذیری RR","RR variability","ms",1],
+ st_elevation:["بالا رفتن قطعه ST","ST elevation","mV",.001],
+ p_wave_amplitude:["دامنه موج P","P-wave amplitude","mV",.001],
+ t_wave_inversion:["شاخص وارونگی موج T","T-wave inversion index","0–1",.01],
+ lf_hf_ratio:["نسبت LF/HF","LF/HF ratio","",.01],
+ sdnn:["SDNN","SDNN","ms",1]};
+const T={
+fa:{dir:"rtl",other:"English",navF:"روند کار",start:"شروع تحلیل",see:"عملکرد مدل",drop:"فایل CSV را اینجا رها کنید",
+ desc:["زمان دپلاریزاسیون و رپلاریزاسیون بطن‌ها، از شروع QRS تا پایان موج T.","ارتفاع موج P که فعالیت الکتریکی دهلیزها را نشان می‌دهد.","شاخص ۰ تا ۱ دیتاست برای وارونگی موج T، موج مربوط به بازگشت بطن‌ها به حالت استراحت.","نسبت توان فرکانس پایین به فرکانس بالا در تغییرپذیری ضربان قلب."],
+ fTitle:"روند کار",fLead:"مسیر پروژه از داده خام تا پیش‌بینی در مرورگر.",
+ steps:(n)=>[["داده",`${n} نمونه با ۲۰ ویژگی و برچسب آریتمی، بدون مقدار گمشده.`],["انتخاب ویژگی","حذف مرحله‌به‌مرحله ویژگی‌های کم‌اثر تا رسیدن به چهار شاخص."],["آموزش","۱۰ شبکه عصبی با اعتبارسنجی متقاطع ۵ تکه و میانگین‌گیری از آن‌ها."],["اجرا در مرورگر","وزن‌های مدل داخل صفحه است و هیچ داده‌ای ارسال نمی‌شود."]],
+ elT:"چرا چهار ویژگی؟",elNote:"سطح زیر ROC در اعتبارسنجی متقاطع، هنگام کم کردن تعداد ویژگی‌ها. بیشترین مقدار با چهار ویژگی به دست آمد.",nf:"تعداد ویژگی",
+ tn:"عادی، درست تشخیص داده شد",fp:"عادی، اشتباه مشکوک اعلام شد",fn:"آریتمی، تشخیص داده نشد",tp:"آریتمی، درست تشخیص داده شد",title:"تشخیص آریتمی قلبی از روی شاخص‌های نوار قلب",lead:"چهار شاخص مهم نوار قلب را وارد کنید تا مدل یادگیری ماشین احتمال آریتمی را برآورد کند. همه محاسبات در مرورگر شما انجام می‌شود و داده‌ای ارسال نمی‌شود.",
+ navA:"تحلیل بیمار",navB:"تحلیل گروهی",navM:"عملکرد مدل",navAb:"درباره پروژه",ecgNote:"طرح شماتیک ساخته‌شده از فاصله QT و امواج P و T واردشده است (سایر اجزا ثابت‌اند)، نه نوار قلب واقعی بیمار.",
+ aTitle:"تحلیل بیمار",aLead:"مقادیر را تغییر دهید یا یکی از نمونه‌های دیتاست را بارگذاری کنید.",ex0:"نمونه کم‌خطر",ex1:"نمونه پرخطر",ex2:"نمونه مرزی",
+ probLabel:"احتمال آریتمی از دید مدل",yes:"الگوی مشکوک به آریتمی",no:"الگوی آریتمی دیده نشد",mid:"نتیجه مرزی است",
+ advYes:"ارزیابی پزشک متخصص قلب توصیه می‌شود.",advNo:"این نتیجه وجود بیماری قلبی را رد نمی‌کند.",advMid:"احتمال نزدیک به آستانه است و مدل اطمینان کمی دارد.",
+ effTitle:"مؤثرترین شاخص‌ها در این نتیجه",effNone:"هیچ شاخصی تأثیر محسوسی ندارد.",effNote:"تغییر احتمال نسبت به حالتی که همان شاخص برابر میانه داده‌ها باشد.",point:"واحد درصد",print:"چاپ گزارش",outR:"خارج از بازه داده‌های آموزش",range:"بازه داده",
+ bTitle:"تحلیل گروهی بیماران",bLead:"یک فایل CSV با چهار ستون qt_interval، p_wave_amplitude، t_wave_inversion و lf_hf_ratio بارگذاری کنید. ستون patient_id اختیاری است. برای فایل اکسل، ابتدا آن را با فرمت CSV ذخیره کنید.",
+ choose:"انتخاب فایل CSV",tpl:"دریافت فایل نمونه",dl:"دریافت نتایج",done:(n,p,s)=>`${n} ردیف تحلیل شد، ${p} مورد مشکوک به آریتمی${s?`، ${s} ردیف ناقص کنار گذاشته شد`:""}.`+(n>100?" جدول ۱۰۰ ردیف اول را نشان می‌دهد؛ فایل نتایج کامل است.":""),
+ miss:c=>"این ستون‌ها در فایل نیست: "+c,empty:"هیچ ردیف کاملی در فایل پیدا نشد.",id:"شناسه",prob:"احتمال",res:"نتیجه",pos:"مشکوک",neg:"عادی",
+ mTitle:"عملکرد مدل",mLead:(a,b,l)=>`میانگین ۱۰ شبکه عصبی با لایه‌های ${l}. آموزش روی ${a} نمونه و آزمون روی ${b} نمونه‌ای که در آموزش دیده نشده‌اند. آستانه تصمیم ۰٫۵ است.`,
+ acc:"دقت کلی",rec:"حساسیت",spec:"ویژگی",prec:"ارزش اخباری مثبت",f1:"امتیاز F1",auc:"سطح زیر ROC",
+ cmT:"ماتریس درهم‌ریختگی",actual:"واقعی / پیش‌بینی",rocT:"منحنی ROC",fpr:"نرخ مثبت کاذب",tpr:"حساسیت",impT:"اهمیت ویژگی‌ها (افت AUC با جابه‌جایی)",cmpT:"مقایسه الگوریتم‌ها",mdl:"مدل",cmpNote:"اعداد این جدول از اعتبارسنجی متقاطع ۵ تکه روی داده آموزش است و با نتایج آزمون بالا تفاوت دارد. میانگین ۱۰ شبکه برای پایداری بیشتر انتخاب شد؛ AUC آن تقریباً برابر یک شبکه است.",
+ abT:"درباره پروژه",ab1:"این سامانه پروژه‌ای دانشگاهی برای تشخیص آریتمی قلبی است. مدل با Python و scikit-learn آموزش داده شده و وزن‌های آن داخل همین صفحه قرار دارد.",
+ ab2:(s,x,y)=>`از ۲۰ ویژگی دیتاست، چهار ویژگی با حذف مرحله‌به‌مرحله انتخاب شد. سطح زیر ROC در اعتبارسنجی با این چهار ویژگی ${s}، با هر ده شاخص قلبی ${x} و با هر ۲۰ ویژگی ${y} بود.`,
+ limT:"محدودیت‌ها",lim:"این ابزار وسیله پزشکی نیست و نباید مبنای تشخیص یا درمان قرار گیرد. دیتاست منبع مشخصی ندارد و ویژگی‌های آماری آن به داده ساختگی شباهت دارد. مدل حدود ۳۰ درصد موارد آریتمی مجموعه آزمون را تشخیص نداده و روی بیماران واقعی اعتبارسنجی نشده است.",
+ foot:"CardioRhythm، پروژه آموزشی. فقط برای پژوهش و آموزش."},
+en:{dir:"ltr",other:"فارسی",navF:"How it works",start:"Start analysis",see:"Model performance",drop:"Drop a CSV file here",
+ desc:["Time for the ventricles to depolarize and repolarize, from QRS onset to the end of the T wave.","Height of the P wave, which reflects electrical activity of the atria.","The dataset's 0 to 1 index of T-wave inversion. The T wave marks ventricular recovery.","Ratio of low to high frequency power in heart rate variability."],
+ fTitle:"How it works",fLead:"From raw data to a prediction in your browser.",
+ steps:(n)=>[["Data",`${n} samples with 20 features and an arrhythmia label, no missing values.`],["Feature selection","Weak features were removed one at a time until four remained."],["Training","Ten neural networks tuned with 5-fold cross-validation, then averaged."],["In the browser","The model weights are inside the page. No data is sent anywhere."]],
+ elT:"Why four features?",elNote:"Cross-validated ROC AUC as features are removed. It peaks at four.",nf:"Number of features",
+ tn:"Normal, correctly cleared",fp:"Normal, wrongly flagged",fn:"Arrhythmia, missed",tp:"Arrhythmia, correctly flagged",title:"Cardiac arrhythmia detection from ECG measurements",lead:"Enter four key ECG measurements and a machine learning model estimates the probability of arrhythmia. Everything is computed in your browser; no data is sent anywhere.",
+ navA:"Patient analysis",navB:"Batch analysis",navM:"Model performance",navAb:"About",ecgNote:"Schematic drawing based on the entered QT interval and P and T waves; other parts are fixed. It is not a recording of a patient's ECG.",
+ aTitle:"Patient analysis",aLead:"Change the values or load a sample from the dataset.",ex0:"Low-risk sample",ex1:"High-risk sample",ex2:"Borderline sample",
+ probLabel:"Model's probability of arrhythmia",yes:"Pattern suggests arrhythmia",no:"No arrhythmia pattern found",mid:"Borderline result",
+ advYes:"Review by a cardiologist is recommended.",advNo:"This result does not rule out heart disease.",advMid:"The probability is close to the threshold, so the model is unsure.",
+ effTitle:"Measurements driving this result",effNone:"No measurement has a noticeable effect.",effNote:"Change in probability compared with setting that one measurement to the dataset median.",point:"points",print:"Print report",outR:"Outside the training data range",range:"Data range",
+ bTitle:"Batch analysis",bLead:"Upload a CSV file containing the columns qt_interval, p_wave_amplitude, t_wave_inversion and lf_hf_ratio. A patient_id column is optional. Save Excel files as CSV first.",
+ choose:"Choose CSV file",tpl:"Download sample file",dl:"Download results",done:(n,p,s)=>`Analyzed ${n} rows, ${p} flagged for arrhythmia${s?`, ${s} incomplete rows skipped`:""}.`+(n>100?" The table shows the first 100; the download has all of them.":""),
+ miss:c=>"These columns are missing from the file: "+c,empty:"No complete rows were found in the file.",id:"ID",prob:"Probability",res:"Result",pos:"Flagged",neg:"Normal",
+ mTitle:"Model performance",mLead:(a,b,l)=>`Average of 10 neural networks with layers ${l}. Trained on ${a} samples and tested on ${b} samples it never saw. Decision threshold 0.5.`,
+ acc:"Accuracy",rec:"Sensitivity",spec:"Specificity",prec:"Precision",f1:"F1 score",auc:"ROC AUC",
+ cmT:"Confusion matrix",actual:"Actual / predicted",rocT:"ROC curve",fpr:"False positive rate",tpr:"Sensitivity",impT:"Feature importance (AUC drop when shuffled)",cmpT:"Algorithm comparison",mdl:"Model",cmpNote:"This table uses 5-fold cross-validation on the training data, so it differs from the test results above. The 10-network ensemble was chosen for stability; its AUC is about equal to a single network.",
+ abT:"About",ab1:"This is a university project on arrhythmia detection. The model was trained with Python and scikit-learn, and its weights are embedded in this page.",
+ ab2:(s,x,y)=>`Four of the 20 dataset features were selected by backward elimination. Cross-validated ROC AUC was ${s} with these four, ${x} with all ten cardiac measurements and ${y} with all 20 features.`,
+ limT:"Limitations",lim:"This is not a medical device and must not be used for diagnosis or treatment. The dataset has no stated source and its statistics resemble synthetic data. The model missed about 30% of the arrhythmia cases in the test set and has not been validated on real patients.",
+ foot:"CardioRhythm, a course project. For research and education only."}};
+
+let lang="fa";try{lang=localStorage.getItem("lang")==="en"?"en":"fa"}catch(e){}
+const $=id=>document.getElementById(id);
+const t=()=>T[lang];
+const fmt=(v,d=0)=>v.toLocaleString(lang==="fa"?"fa-IR":"en-US",{maximumFractionDigits:d,minimumFractionDigits:d,useGrouping:false});
+const name=f=>INFO[f][lang==="fa"?0:1];
+const pct=(v,d=1)=>fmt(v*100,d)+(lang==="fa"?"٪":"%");
+
+function predict(x){
+  const z=x.map((v,i)=>(v-M.mean[i])/M.scale[i]);
+  return M.nets.reduce((sum,net)=>{
+    let a=z;
+    net.weights.forEach((W,l)=>{
+      const out=net.biases[l].map((b,j)=>a.reduce((s,v,i)=>s+v*W[i][j],b));
+      a=l<net.weights.length-1?out.map(v=>Math.max(0,v)):out;
+    });
+    return sum+1/(1+Math.exp(-a[0]));
+  },0)/M.nets.length;
+}
+
+let cur={...M.examples[0]};
+F.forEach(f=>{
+  const s=M.stats[f],step=INFO[f][3];
+  const lo=Math.floor(s.min/step)*step,hi=Math.ceil(s.max/step)*step;
+  const d=document.createElement("div");d.className="field card";
+  d.innerHTML=`<label for="n_${f}" id="l_${f}"></label><p class="desc" id="d_${f}"></p><input type="number" id="n_${f}" step="any">
+  <input type="range" id="r_${f}" min="${+lo.toFixed(3)}" max="${+hi.toFixed(3)}" step="${step}" aria-labelledby="l_${f}"><small id="h_${f}"></small>`;
+  $("fields").append(d);
+  $("r_"+f).oninput=e=>{cur[f]=+e.target.value;$("n_"+f).value=cur[f];press();update()};
+  $("n_"+f).oninput=e=>{if(e.target.value===""||!isFinite(+e.target.value))return;cur[f]=+e.target.value;$("r_"+f).value=cur[f];press();update()};
+});
+function load(ex){cur={...ex};F.forEach(f=>{$("n_"+f).value=+cur[f].toFixed(3);$("r_"+f).value=cur[f]});update()}
+function press(i){document.querySelectorAll("[data-ex]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.ex===i))}
+document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{load(M.examples[+b.dataset.ex]);press(+b.dataset.ex)});
+
+function update(){
+  const x=F.map(f=>cur[f]),p=predict(x);
+  const state=p>=.6?"yes":p<.4?"no":"mid";
+  const color={yes:"var(--trace)",no:"var(--ok)",mid:"var(--warn)"}[state];
+  $("pct").textContent=pct(p);$("pct").style.color=color;
+  $("needle").style.transform=`rotate(${p*180}deg)`;
+  const bright={yes:"#ff7a93",no:"#5fd6a8",mid:"#ffc861"}[state];
+  $("mpct").textContent=pct(p);$("mverdict").textContent=t()[state];$("mpct").style.color=$("mverdict").style.color=bright;
+  $("vitals").innerHTML=F.map(f=>`<div><strong class="num">${+cur[f].toFixed(INFO[f][3]<1?2:0)}</strong>${name(f)}</div>`).join("");
+  $("verdict").textContent=t()[state];$("verdict").style.color=color;
+  $("advice").textContent=t()["adv"+state[0].toUpperCase()+state.slice(1)];
+  const eff=F.map((f,i)=>{const y=x.slice();y[i]=M.stats[f].median;return[f,p-predict(y)]}).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).filter(e=>Math.abs(e[1])>=.01).slice(0,4);
+  $("effects").innerHTML=`<li><strong>${t().effTitle}</strong></li>`+(eff.length?eff.map(([f,v])=>`<li class="${v>0?"up":"down"}"><span class="name">${name(f)}</span><span><span class="num">${v>0?"▲":"▼"} ${fmt(Math.abs(v)*100,0)}</span> ${t().point}</span><i style="width:${Math.max(2,Math.abs(v)*100)}%"></i></li>`).join(""):`<li>${t().effNone}</li>`);
+  F.forEach(f=>{const s=M.stats[f],d=INFO[f][3]<1?2:0,out=cur[f]<s.min||cur[f]>s.max,h=$("h_"+f);
+    h.className=out?"out":"";h.innerHTML=(out?t().outR:t().range)+`: <span class="num">${fmt(s.min,d)} – ${fmt(s.max,d)}</span>`});
+  c_label();if(still)draw(0);
+}
+function c_label(){$("ecg").setAttribute("aria-label",t().ecgNote)}
+
+// schematic monitor trace; heart rate and the parts that are not inputs are fixed typical values
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function wave(ms){
+  const rr=800,u=((ms%rr)+rr)%rr-260,q=100,qt=cur.qt_interval,g=(x,m,d)=>Math.exp(-((x-m)**2)/(2*d*d));
+  return cur.p_wave_amplitude*g(u,-110,22)-.12*g(u,12,8)+1.1*g(u,42,10)-.25*g(u,75,9)+.3*Math.tanh((.7-cur.t_wave_inversion)*8)*g(u,qt-90,40);
+}
+function draw(time){
+  const c=$("ecg"),w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1;
+  if(c.width!==Math.round(w*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}
+  const g=c.getContext("2d");g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+  const speed=110,px=.22,head=still?w:(time/1000*speed)%w,sweep=still?0:Math.floor(time/1000*speed/w);
+  g.lineWidth=2.2;g.lineJoin="round";g.strokeStyle="#6cc4ff";g.shadowColor="#6cc4ff";g.shadowBlur=7;
+  const line=(from,to,n)=>{g.beginPath();for(let X=from;X<=to;X++){const y=h*.72-wave((n*w+X)/px)*h*.45;X===from?g.moveTo(X,y):g.lineTo(X,y)}g.stroke()};
+  line(0,Math.floor(head),sweep);
+  if(!still){g.globalAlpha=.45;line(Math.floor(head)+28,w,sweep-1);g.globalAlpha=1;
+    g.beginPath();g.fillStyle="#eaf6ff";g.arc(head,h*.72-wave((sweep*w+Math.floor(head))/px)*h*.45,3.5,0,7);g.fill()}
+}
+function loop(time){draw(time);if(!still)requestAnimationFrame(loop)}
+addEventListener("resize",()=>still&&draw(0));
+
+function renderModel(){
+  const L=t();
+  $("steps").innerHTML=L.steps(fmt(R.n_total)).map(([h,p])=>`<li><h3>${h}</h3><p>${p}</p></li>`).join("");
+  F.forEach((f,i)=>$("d_"+f).textContent=L.desc[i]);
+  const E=R.elimination,lo=.8,hi=.92,X=i=>60+i*(640-90)/(E.length-1),Y=v=>200-(v-lo)/(hi-lo)*175,top=Math.max(...E.map(e=>e.roc_auc));
+  $("elim").innerHTML=`<svg class="chart" style="max-width:720px" viewBox="0 0 640 250" role="img" aria-label="${L.elT}">${[.8,.84,.88,.92].map(v=>`<path d="M45 ${Y(v)}H625" stroke="#2c526e"/><text x="38" y="${Y(v)+4}" text-anchor="end">${fmt(v,2)}</text>`).join("")}<polyline fill="none" stroke="#c3d9ea" stroke-width="2.5" points="${E.map((e,i)=>X(i)+","+Y(e.roc_auc)).join(" ")}"/>${E.map((e,i)=>`<circle cx="${X(i)}" cy="${Y(e.roc_auc)}" r="${e.roc_auc===top?7:4}" fill="${e.roc_auc===top?"#6cc4ff":"#c3d9ea"}"><title>${e.n}: ${e.roc_auc.toFixed(3)}</title></circle><text x="${X(i)}" y="220" text-anchor="middle">${fmt(e.n)}</text>${e.roc_auc===top?`<text x="${X(i)}" y="${Y(e.roc_auc)-14}" text-anchor="middle" style="font-weight:800;fill:#6cc4ff">${fmt(e.roc_auc,3)}</text>`:""}`).join("")}<text x="335" y="244" text-anchor="middle">${L.nf}</text></svg>`;
+  $("mLead").textContent=L.mLead(fmt(R.n_train),fmt(R.n_test),M.layers.map(n=>fmt(n)).join("، "));
+  if(lang==="en")$("mLead").textContent=L.mLead(R.n_train,R.n_test,M.layers.join("-"));
+  $("ab2").textContent=L.ab2(fmt(R.feature_sets.selected,3),fmt(R.feature_sets.ecg10,3),fmt(R.feature_sets.all20,3));
+  $("metrics").innerHTML=[["acc",R.accuracy],["rec",R.recall],["spec",R.specificity],["prec",R.precision],["f1",R.f1],["auc",R.roc_auc]].map(([k,v])=>`<div><strong>${k==="auc"?fmt(v,3):pct(v)}</strong>${L[k]}</div>`).join("");
+  const c=R.confusion;
+  $("cm").innerHTML=[["tn","good"],["fp","bad"],["fn","bad"],["tp","good"]].map(([k,cl])=>`<div class="${cl}"><strong>${fmt(c[k])}</strong>${L[k]}</div>`).join("");
+  const pt=([a,b])=>`${40+a*340},${350-b*340}`;
+  $("roc").innerHTML=`<svg class="chart" viewBox="0 0 390 390" role="img" aria-label="ROC"><rect x="40" y="10" width="340" height="340" fill="#102c42" stroke="#2c526e"/><polygon points="40,350 ${R.roc.map(pt).join(" ")} 380,350" fill="#6cc4ff" opacity=".14"/><path d="M40 350L380 10" stroke="#8a93a6" stroke-dasharray="5 5"/><polyline points="${R.roc.map(pt).join(" ")}" fill="none" stroke="#6cc4ff" stroke-width="2.5"/><text x="210" y="380" text-anchor="middle">${L.fpr}</text><text transform="translate(16 180) rotate(-90)" text-anchor="middle">${L.tpr}</text><text x="34" y="362" text-anchor="end">0</text><text x="380" y="364" text-anchor="end">1</text><text x="34" y="18" text-anchor="end">1</text></svg>`;
+  const imp=Object.entries(R.importance).sort((a,b)=>b[1]-a[1]),mx=imp[0][1];
+  $("imp").innerHTML=imp.map(([f,v])=>`<div class="bar"><span>${name(f)}</span><span><b style="width:${Math.max(0,v)/mx*100}%"></b></span><span class="num">${fmt(v,3)}</span></div>`).join("");
+  const best=Math.max(...R.comparison.map(m=>m.roc_auc));
+  $("cmp").innerHTML=`<table><tr><th>${L.mdl}</th><th>${L.acc}</th><th>${L.f1}</th><th>AUC</th></tr>${R.comparison.map(m=>`<tr class="${m.roc_auc===best?"best":""}"><td class="num">${m.name}</td><td>${pct(m.accuracy)}</td><td>${pct(m.f1)}</td><td>${fmt(m.roc_auc,3)}</td></tr>`).join("")}</table>`;
+}
+
+// batch analysis
+let rows=[],skipped=0,msg=null;
+function parseCSV(s){
+  s=s.replace(/^﻿/,"");
+  const first=s.split(/\r?\n/)[0],sep=first.includes(";")&&!first.includes(",")?";":",";
+  const out=[];let row=[],cell="",q=false;
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(q){if(c==='"'){if(s[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c==='"')q=true;else if(c===sep){row.push(cell);cell=""}
+    else if(c==="\n"){row.push(cell);out.push(row);row=[];cell=""}else if(c!=="\r")cell+=c}
+  if(cell||row.length){row.push(cell);out.push(row)}
+  return out.filter(r=>r.some(v=>v.trim()));
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function renderBatch(){
+  const L=t();
+  $("bmsg").textContent=!msg?"":msg.miss?L.miss(msg.miss):rows.length?L.done(fmt(rows.length),fmt(rows.filter(r=>r.p>=.5).length),skipped?fmt(skipped):0):L.empty;
+  if(msg&&!msg.miss&&rows.length<=100)$("bmsg").textContent=$("bmsg").textContent.split(lang==="fa"?" جدول":" The table")[0];
+  $("dl").hidden=!rows.length;
+  $("bout").innerHTML=rows.length?`<table><tr><th>${L.id}</th><th>${L.prob}</th><th>${L.res}</th></tr>${rows.slice(0,100).map(r=>`<tr><td class="num">${esc(r.id)}</td><td>${pct(r.p)}</td><td class="${r.p>=.5?"up":"down"}">${r.p>=.5?L.pos:L.neg}</td></tr>`).join("")}</table>`:"";
+}
+function analyzeCSV(text){
+  const d=parseCSV(text),head=(d.shift()||[]).map(s=>s.trim().toLowerCase());
+  const miss=F.filter(f=>!head.includes(f));rows=[];skipped=0;msg={};
+  if(miss.length)msg={miss:miss.join(", ")};
+  else d.forEach((r,n)=>{
+    const x=F.map(f=>{const v=(r[head.indexOf(f)]||"").trim();return v===""?NaN:Number(v)});
+    if(x.some(v=>!isFinite(v))){skipped++;return}
+    const i=head.indexOf("patient_id");rows.push({id:i>=0?r[i]:n+1,p:predict(x)});
+  });
+  renderBatch();
+}
+$("file").onchange=e=>{const f=e.target.files[0];if(f)f.text().then(analyzeCSV);e.target.value=""};
+const drop=$("drop");
+["dragenter","dragover"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)f.text().then(analyzeCSV)});
+const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+e.target.id))}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section").forEach(x=>spy.observe(x));
+function save(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+text],{type:"text/csv"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$("tpl").onclick=()=>save("sample_patients.csv",["patient_id,"+F.join(",")].concat(M.examples.map((e,i)=>`SAMPLE${i+1},`+F.map(f=>e[f]).join(","))).join("\n"));
+const safe=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return `"${v.replace(/"/g,'""')}"`};
+$("dl").onclick=()=>save("arrhythmia_results.csv",["patient_id,probability,prediction"].concat(rows.map(r=>`${safe(r.id)},${r.p.toFixed(4)},${r.p>=.5?1:0}`)).join("\n"));
+$("report").onclick=()=>print();
+
+function setLang(){
+  const L=t();document.documentElement.lang=lang;document.documentElement.dir=L.dir;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=L[e.dataset.t]);
+  $("lang").textContent=L.other;F.forEach(f=>$("l_"+f).textContent=name(f)+(INFO[f][2]?` (${INFO[f][2]})`:""));
+  renderModel();renderBatch();update();
+}
+$("lang").onclick=()=>{lang=lang==="fa"?"en":"fa";try{localStorage.setItem("lang",lang)}catch(e){}setLang()};
+setLang();load(M.examples[0]);press(0);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
